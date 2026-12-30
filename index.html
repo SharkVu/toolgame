@@ -83,9 +83,57 @@ footer{margin-top:88px;background:#08102a;color:#c3d0ee;font-size:14px;text-alig
 footer .wrap{padding-top:28px;padding-bottom:28px}
 @media(max-width:820px){.intro{grid-template-columns:1fr;padding-top:44px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{animation:none}.stack button{transition:none}}
+#loader{position:fixed;inset:0;z-index:99;background:#08102a;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:16px;overflow:hidden}
+#loader h2{font-size:44px}
+.road{position:relative;width:min(760px,100%);height:150px;border-bottom:6px solid #33415f}
+.road::after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:4px;background:repeating-linear-gradient(90deg,#f0bc48 0 30px,transparent 30px 60px);animation:lane .4s linear infinite}
+@keyframes lane{to{background-position:-60px 0}}
+.car{position:absolute;bottom:0;width:23%;animation:shake .3s ease-in-out infinite alternate}
+.car svg{display:block;width:100%}
+.car.ems{left:4%}
+.car.cop{left:38%;animation-delay:.1s}
+.car.civ{left:73%;animation-delay:.2s}
+@keyframes shake{to{transform:translate(6px,-3px)}}
+.wheel circle{fill:#111;stroke:#aab;stroke-width:4;stroke-dasharray:8 5;transform-box:fill-box;transform-origin:center;animation:spin .4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lamp{fill:#ff3352;animation:lamp .4s steps(1) infinite}
+@keyframes lamp{50%{fill:#2f6bff}}
+.say{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:10px;background:#fff;color:#101a38;border-radius:12px;padding:5px 10px;font-size:13px;font-weight:600;width:max-content;max-width:140%;text-align:center;opacity:0;animation:say .4s forwards}
+.cop .say{animation-delay:1s}
+.civ .say{animation-delay:5s}
+.ems .say{animation-delay:3s}
+@keyframes say{to{opacity:1}}
+.track{width:min(520px,90%);height:14px;border:1px solid #f0bc48;border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3352,#2f6bff)}
 </style>
 </head>
 <body>
+<div id="loader" role="status" aria-label="Đang tải trang">
+  <h2>Đang vào Tool Game</h2>
+  <div class="road">
+    <div class="car ems"><span class="say">Tông đi, tao cứu!</span>
+      <svg viewBox="0 0 120 64"><rect class="lamp" x="62" y="2" width="20" height="8" rx="3"/><path d="M4 12h72v10h20l20 16v14H4z" fill="#fff"/><path d="M80 27h15l13 11H80z" fill="#7fc4ff"/><path d="M4 40h112v5H4z" fill="#ff3352"/><path d="M32 18h10v8h8v10h-8v8H32v-8h-8V26h8z" fill="#ff3352"/><g class="wheel"><circle cx="28" cy="52" r="10"/><circle cx="94" cy="52" r="10"/></g></svg></div>
+    <div class="car cop"><span class="say">Dừng lại!</span>
+      <svg viewBox="0 0 120 64"><rect class="lamp" x="48" y="8" width="22" height="8" rx="3"/><path d="M4 34l18-2 18-18h38l18 18 20 5v15H4z" fill="#101a38" stroke="#fff" stroke-width="2"/><path d="M34 32l10-13h14v13zM62 19h13l12 13H62z" fill="#7fc4ff"/><path d="M36 35h46v17H36z" fill="#fff"/><text x="59" y="47" font-size="11" font-weight="700" text-anchor="middle" fill="#101a38">POLICE</text><g class="wheel"><circle cx="28" cy="52" r="10"/><circle cx="94" cy="52" r="10"/></g></svg></div>
+    <div class="car civ"><span class="say">Chạy thôi!</span>
+      <svg viewBox="0 0 120 64"><path d="M6 34l16-2 16-16h36l20 18 20 5v13H6z" fill="#f0bc48"/><path d="M32 32l9-12h15v12zM61 20h11l13 12H61z" fill="#7fc4ff"/><g class="wheel"><circle cx="28" cy="52" r="10"/><circle cx="94" cy="52" r="10"/></g></svg></div>
+  </div>
+  <div class="track"><i></i></div>
+  <b id="pct">0%</b>
+</div>
+<script>
+(() => {
+  const box = document.getElementById("loader"), pct = document.getElementById("pct"), begin = Date.now(), TIME = 10000;
+  document.body.style.overflow = "hidden";
+  const timer = setInterval(() => {
+    const p = Math.min(100, Math.floor((Date.now() - begin) / TIME * 100));
+    pct.textContent = p + "%";
+    box.querySelector("i").style.width = p + "%";
+    if (p === 100) { clearInterval(timer); box.remove(); document.body.style.overflow = ""; }
+  }, 100);
+})();
+</script>
+
 <header class="hero">
   <div class="bar"></div>
   <div class="wrap intro">
